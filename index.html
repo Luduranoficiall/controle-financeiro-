@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Financeiro · Luduranoficiall</title>
+<meta name="description" content="Controle Financeiro Luduran: receitas, despesas, categorias, saldo e o resumo completo do seu mês. Seus dados ficam salvos no seu aparelho.">
+<style>
+  :root{
+    --preto:#0a0a0a; --preto-2:#121212; --preto-3:#1b1b1b;
+    --dourado:#d4af37; --dourado-claro:#e8c96a; --dourado-escuro:#9a7b24;
+    --texto:#f2ead2; --texto-suave:#b8b09a; --borda:#2c2617;
+    --verde:#7fb069; --vermelho:#c1666b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--preto);color:var(--texto);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+  .faixa{height:4px;background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado),var(--dourado-claro),var(--dourado))}
+  .topo{max-width:1020px;margin:0 auto;padding:28px 18px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .marca{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dourado)}
+  h1{font-size:1.9rem;color:#fff;margin-top:6px}
+  h1 span{color:var(--dourado)}
+  .voltar{color:var(--texto-suave);text-decoration:none;font-size:.88rem;border:1px solid var(--borda);padding:8px 14px;border-radius:10px}
+  .voltar:hover{color:var(--dourado);border-color:var(--dourado)}
+  main{max-width:1020px;margin:0 auto;padding:18px}
+  .mes-nav{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0 20px}
+  .mes-nav button{background:var(--preto-2);border:1px solid var(--borda);color:var(--dourado);width:40px;height:40px;border-radius:10px;font-size:1.15rem;cursor:pointer}
+  .mes-nav button:hover{border-color:var(--dourado)}
+  .mes-nome{font-size:1.25rem;font-weight:700;color:#fff;min-width:210px;text-align:center;text-transform:capitalize}
+  .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+  .cartao{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:18px}
+  .cartao .rotulo{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave)}
+  .cartao .valor{font-size:1.5rem;font-weight:700;margin-top:6px;color:#fff}
+  .cartao.receitas .valor{color:var(--verde)}
+  .cartao.despesas .valor{color:var(--vermelho)}
+  .cartao.saldo .valor{color:var(--dourado)}
+  .painel{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:20px}
+  .painel h2{font-size:1.05rem;color:#fff;margin-bottom:14px}
+  form .linha{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px}
+  label{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);display:block;margin-bottom:5px}
+  input,select{background:var(--preto-3);border:1px solid var(--borda);border-radius:10px;color:var(--texto);padding:11px 12px;font-size:.95rem;width:100%;color-scheme:dark}
+  input:focus,select:focus{outline:none;border-color:var(--dourado)}
+  .tipo-botoes{display:flex;gap:8px}
+  .tipo-botoes button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--borda);background:var(--preto-3);color:var(--texto-suave);cursor:pointer;font-size:.92rem;font-weight:600}
+  .tipo-botoes button.ativo-receita{background:var(--verde);border-color:var(--verde);color:#0d1409}
+  .tipo-botoes button.ativo-despesa{background:var(--vermelho);border-color:var(--vermelho);color:#170b0b}
+  .btn-principal{background:var(--dourado);color:#141414;border:none;border-radius:10px;padding:12px 20px;font-size:.95rem;font-weight:700;cursor:pointer}
+  .btn-principal:hover{background:var(--dourado-claro)}
+  .btn-imprimir{background:transparent;color:var(--dourado);border:1px solid var(--dourado);border-radius:10px;padding:11px 18px;font-size:.9rem;font-weight:600;cursor:pointer}
+  .acoes-topo{display:flex;gap:10px;justify-content:flex-end;margin-bottom:16px}
+  .barra-cat{margin-bottom:12px}
+  .barra-cat .info{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:5px}
+  .barra-cat .info .val{color:var(--texto-suave)}
+  .barra-fundo{background:var(--preto-3);border-radius:999px;height:12px;overflow:hidden}
+  .barra-frente{background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado));height:100%;border-radius:999px}
+  .fluxo{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px}
+  .fluxo .coluna{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .fluxo .par{display:flex;align-items:flex-end;gap:3px;height:120px}
+  .fluxo .b{width:14px;border-radius:5px 5px 0 0;min-height:2px}
+  .fluxo .b.rec{background:var(--verde)}
+  .fluxo .b.des{background:var(--vermelho)}
+  .fluxo .mes{font-size:.72rem;color:var(--texto-suave);text-transform:capitalize}
+  .legenda{display:flex;gap:18px;font-size:.8rem;color:var(--texto-suave);margin-top:10px}
+  .legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th{text-align:left;color:var(--texto-suave);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--borda)}
+  td{padding:10px 6px;border-bottom:1px solid #211d12;vertical-align:top}
+  td.valor{text-align:right;font-weight:700;white-space:nowrap}
+  td.valor.rec{color:var(--verde)}
+  td.valor.des{color:var(--vermelho)}
+  .tag{font-size:.72rem;border:1px solid var(--borda);border-radius:999px;padding:3px 9px;color:var(--texto-suave);white-space:nowrap}
+  .excluir{background:none;border:none;color:var(--texto-suave);cursor:pointer;font-size:1rem;padding:2px 6px}
+  .excluir:hover{color:var(--vermelho)}
+  .vazio{color:var(--texto-suave);text-align:center;padding:22px 0;font-size:.92rem}
+  footer{text-align:center;color:var(--texto-suave);font-size:.82rem;padding:10px 16px 34px}
+  footer strong{color:var(--dourado)}
+  @media (max-width:760px){
+    form .linha{grid-template-columns:1fr 1fr}
+    form .linha .campo-desc{grid-column:1 / -1}
+    h1{font-size:1.5rem}
+    .fluxo .b{width:9px}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .faixa,.voltar,.mes-nav button,.acoes-topo,#painel-form,.excluir{display:none !important}
+    .painel,.cartao{border:1px solid #ccc;background:#fff}
+    .cartao .valor,.painel h2,h1{color:#111 !important}
+    td,th{border-color:#ddd;color:#111}
+    .tag{color:#333;border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="faixa"></div>
+<div class="topo">
+  <div>
+    <div class="marca">Luduranoficiall · Sênior Master</div>
+    <h1>Controle <span>Financeiro</span></h1>
+  </div>
+  <a class="voltar" href="https://www.luduranoficiall.com/produtos">Voltar para os produtos</a>
+</div>
+<main>
+  <div class="mes-nav">
+    <button id="mes-anterior" title="Mês anterior" aria-label="Mês anterior">&lsaquo;</button>
+    <div class="mes-nome" id="mes-nome"></div>
+    <button id="mes-seguinte" title="Mês seguinte" aria-label="Mês seguinte">&rsaquo;</button>
+  </div>
+
+  <section class="cartoes">
+    <div class="cartao receitas"><div class="rotulo">Receitas do mês</div><div class="valor" id="total-receitas">R$ 0,00</div></div>
+    <div class="cartao despesas"><div class="rotulo">Despesas do mês</div><div class="valor" id="total-despesas">R$ 0,00</div></div>
+    <div class="cartao saldo"><div class="rotulo">Saldo do mês</div><div class="valor" id="saldo-mes">R$ 0,00</div></div>
+    <div class="cartao saldo"><div class="rotulo">Saldo geral (tudo)</div><div class="valor" id="saldo-geral">R$ 0,00</div></div>
+  </section>
+
+  <div class="acoes-topo">
+    <button class="btn-imprimir" id="btn-imprimir">Imprimir ou salvar em PDF</button>
+  </div>
+
+  <section class="painel" id="painel-form">
+    <h2>Novo lançamento</h2>
+    <form id="form-lancamento">
+      <div style="margin-bottom:12px">
+        <label>Tipo</label>
+        <div class="tipo-botoes">
+          <button type="button" id="tipo-receita">Receita</button>
+          <button type="button" id="tipo-despesa">Despesa</button>
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo-desc">
+          <label for="campo-descricao">Descrição</label>
+          <input id="campo-descricao" type="text" placeholder="Ex.: Salário do mês" required maxlength="80">
+        </div>
+        <div>
+          <label for="campo-valor">Valor (R$)</label>
+          <input id="campo-valor" type="number" step="0.01" min="0.01" placeholder="0,00" required>
+        </div>
+        <div>
+          <label for="campo-categoria">Categoria</label>
+          <select id="campo-categoria"></select>
+        </div>
+        <div>
+          <label for="campo-data">Data</label>
+          <input id="campo-data" type="date" required>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn-principal" type="submit">Adicionar</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="painel">
+    <h2>Despesas por categoria no mês</h2>
+    <div id="grafico-categorias"></div>
+  </section>
+
+  <section class="painel">
+    <h2>Fluxo dos últimos 6 meses</h2>
+    <div class="fluxo" id="grafico-fluxo"></div>
+    <div class="legenda">
+      <span><i style="background:#7fb069"></i>Receitas</span>
+      <span><i style="background:#c1666b"></i>Despesas</span>
+    </div>
+  </section>
+
+  <section class="painel">
+    <h2>Lançamentos do mês</h2>
+    <div id="lista-lancamentos"></div>
+  </section>
+</main>
+<footer>
+  <strong>Luduranoficiall</strong> · Controle Financeiro · Seus dados ficam salvos apenas neste aparelho, no seu navegador.
+</footer>
+<script>
+  var CHAVE = "luduran_controle_financeiro_v1";
+  var CATEGORIAS = {
+    receita: ["Salário", "Freelance", "Vendas", "Investimentos", "Aluguel recebido", "Outros"],
+    despesa: ["Moradia", "Alimentação", "Transporte", "Saúde", "Educação", "Lazer", "Compras", "Contas e serviços", "Impostos e taxas", "Outros"]
+  };
+  var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+  var hoje = new Date();
+  var visaoAno = hoje.getFullYear();
+  var visaoMes = hoje.getMonth();
+  var tipoAtual = "receita";
+  var transacoes = carregar();
+
+  function carregar() {
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      if (!bruto) { return []; }
+      var lista = JSON.parse(bruto);
+      return Array.isArray(lista) ? lista : [];
+    } catch (e) { return []; }
+  }
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(transacoes)); } catch (e) {}
+  }
+  function moeda(valor) {
+    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function chaveMes(ano, mes) {
+    return ano + "-" + (mes < 9 ? "0" : "") + (mes + 1);
+  }
+  function doMes(t, ano, mes) {
+    return t.data.indexOf(chaveMes(ano, mes)) === 0;
+  }
+  function soma(lista, tipo) {
+    var total = 0;
+    lista.forEach(function (t) { if (t.tipo === tipo) { total += Number(t.valor) || 0; } });
+    return total;
+  }
+
+  var selCategoria = document.getElementById("campo-categoria");
+  function montarCategorias() {
+    selCategoria.innerHTML = "";
+    CATEGORIAS[tipoAtual].forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c; opt.textContent = c;
+      selCategoria.appendChild(opt);
+    });
+  }
+  function pintarTipo() {
+    var bRec = document.getElementById("tipo-receita");
+    var bDes = document.getElementById("tipo-despesa");
+    bRec.className = tipoAtual === "receita" ? "ativo-receita" : "";
+    bDes.className = tipoAtual === "despesa" ? "ativo-despesa" : "";
+  }
+  document.getElementById("tipo-receita").addEventListener("click", function () {
+    tipoAtual = "receita"; pintarTipo(); montarCategorias();
+  });
+  document.getElementById("tipo-despesa").addEventListener("click", function () {
+    tipoAtual = "despesa"; pintarTipo(); montarCategorias();
+  });
+
+  document.getElementById("mes-anterior").addEventListener("click", function () {
+    visaoMes--; if (visaoMes < 0) { visaoMes = 11; visaoAno--; } renderizar();
+  });
+  document.getElementById("mes-seguinte").addEventListener("click", function () {
+    visaoMes++; if (visaoMes > 11) { visaoMes = 0; visaoAno++; } renderizar();
+  });
+  document.getElementById("btn-imprimir").addEventListener("click", function () { window.print(); });
+
+  document.getElementById("form-lancamento").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var desc = document.getElementById("campo-descricao").value.trim();
+    var valor = parseFloat(document.getElementById("campo-valor").value);
+    var data = document.getElementById("campo-data").value;
+    if (!desc || !valor || valor <= 0 || !data) { return; }
+    transacoes.push({
+      id: Date.now() + "" + Math.floor(Math.random() * 1000),
+      descricao: desc,
+      valor: Math.round(valor * 100) / 100,
+      tipo: tipoAtual,
+      categoria: selCategoria.value,
+      data: data
+    });
+    salvar();
+    document.getElementById("campo-descricao").value = "";
+    document.getElementById("campo-valor").value = "";
+    var partes = data.split("-");
+    visaoAno = Number(partes[0]); visaoMes = Number(partes[1]) - 1;
+    renderizar();
+  });
+
+  function excluir(id) {
+    transacoes = transacoes.filter(function (t) { return t.id !== id; });
+    salvar(); renderizar();
+  }
+
+  function renderizar() {
+    document.getElementById("mes-nome").textContent = MESES[visaoMes] + " de " + visaoAno;
+    var doMesLista = transacoes.filter(function (t) { return doMes(t, visaoAno, visaoMes); });
+    var rec = soma(doMesLista, "receita");
+    var des = soma(doMesLista, "despesa");
+    document.getElementById("total-receitas").textContent = moeda(rec);
+    document.getElementById("total-despesas").textContent = moeda(des);
+    document.getElementById("saldo-mes").textContent = moeda(rec - des);
+    document.getElementById("saldo-geral").textContent = moeda(soma(transacoes, "receita") - soma(transacoes, "despesa"));
+
+    // Gráfico de despesas por categoria
+    var cont = document.getElementById("grafico-categorias");
+    cont.innerHTML = "";
+    var porCat = {};
+    doMesLista.forEach(function (t) {
+      if (t.tipo === "despesa") { porCat[t.categoria] = (porCat[t.categoria] || 0) + Number(t.valor); }
+    });
+    var cats = Object.keys(porCat).sort(function (a, b) { return porCat[b] - porCat[a]; });
+    if (cats.length === 0) {
+      cont.innerHTML = '<p class="vazio">Nenhuma despesa neste mês. Adicione um lançamento para ver o gráfico.</p>';
+    } else {
+      cats.forEach(function (c) {
+        var pct = des > 0 ? Math.round((porCat[c] / des) * 100) : 0;
+        var bloco = document.createElement("div");
+        bloco.className = "barra-cat";
+        var info = document.createElement("div");
+        info.className = "info";
+        var nome = document.createElement("span"); nome.textContent = c;
+        var val = document.createElement("span"); val.className = "val";
+        val.textContent = moeda(porCat[c]) + " · " + pct + "%";
+        info.appendChild(nome); info.appendChild(val);
+        var fundo = document.createElement("div"); fundo.className = "barra-fundo";
+        var frente = document.createElement("div"); frente.className = "barra-frente";
+        frente.style.width = Math.max(pct, 2) + "%";
+        fundo.appendChild(frente);
+        bloco.appendChild(info); bloco.appendChild(fundo);
+        cont.appendChild(bloco);
+      });
+    }
+
+    // Fluxo dos últimos 6 meses
+    var fluxo = document.getElementById("grafico-fluxo");
+    fluxo.innerHTML = "";
+    var mesesFluxo = [];
+    var maximo = 0;
+    for (var i = 5; i >= 0; i--) {
+      var d = new Date(visaoAno, visaoMes - i, 1);
+      var lista = transacoes.filter(function (t) { return doMes(t, d.getFullYear(), d.getMonth()); });
+      var r = soma(lista, "receita"), s = soma(lista, "despesa");
+      mesesFluxo.push({ rotulo: MESES[d.getMonth()].slice(0, 3), rec: r, des: s });
+      if (r > maximo) { maximo = r; }
+      if (s > maximo) { maximo = s; }
+    }
+    mesesFluxo.forEach(function (m) {
+      var coluna = document.createElement("div"); coluna.className = "coluna";
+      var par = document.createElement("div"); par.className = "par";
+      var bRec = document.createElement("div"); bRec.className = "b rec";
+      bRec.style.height = (maximo > 0 ? Math.max((m.rec / maximo) * 118, m.rec > 0 ? 4 : 2) : 2) + "px";
+      bRec.title = "Receitas: " + moeda(m.rec);
+      var bDes = document.createElement("div"); bDes.className = "b des";
+      bDes.style.height = (maximo > 0 ? Math.max((m.des / maximo) * 118, m.des > 0 ? 4 : 2) : 2) + "px";
+      bDes.title = "Despesas: " + moeda(m.des);
+      par.appendChild(bRec); par.appendChild(bDes);
+      var rot = document.createElement("div"); rot.className = "mes"; rot.textContent = m.rotulo;
+      coluna.appendChild(par); coluna.appendChild(rot);
+      fluxo.appendChild(coluna);
+    });
+
+    // Lista de lançamentos
+    var listaEl = document.getElementById("lista-lancamentos");
+    listaEl.innerHTML = "";
+    var ordenada = doMesLista.slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+    if (ordenada.length === 0) {
+      listaEl.innerHTML = '<p class="vazio">Nenhum lançamento neste mês por enquanto.</p>';
+    } else {
+      var tabela = document.createElement("table");
+      tabela.innerHTML = "<thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th style='text-align:right'>Valor</th><th></th></tr></thead>";
+      var corpo = document.createElement("tbody");
+      ordenada.forEach(function (t) {
+        var tr = document.createElement("tr");
+        var partes = t.data.split("-");
+        var tdData = document.createElement("td");
+        tdData.textContent = partes[2] + "/" + partes[1];
+        var tdDesc = document.createElement("td"); tdDesc.textContent = t.descricao;
+        var tdCat = document.createElement("td");
+        var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = t.categoria;
+        tdCat.appendChild(tag);
+        var tdVal = document.createElement("td");
+        tdVal.className = "valor " + (t.tipo === "receita" ? "rec" : "des");
+        tdVal.textContent = (t.tipo === "receita" ? "+ " : "- ") + moeda(Number(t.valor));
+        var tdAcao = document.createElement("td");
+        var btn = document.createElement("button");
+        btn.className = "excluir"; btn.textContent = "×"; btn.title = "Excluir lançamento";
+        btn.addEventListener("click", function () { excluir(t.id); });
+        tdAcao.appendChild(btn);
+        tr.appendChild(tdData); tr.appendChild(tdDesc); tr.appendChild(tdCat); tr.appendChild(tdVal); tr.appendChild(tdAcao);
+        corpo.appendChild(tr);
+      });
+      tabela.appendChild(corpo);
+      listaEl.appendChild(tabela);
+    }
+  }
+
+  // Estado inicial
+  document.getElementById("campo-data").value = hoje.toISOString().slice(0, 10);
+  pintarTipo();
+  montarCategorias();
+  renderizar();
+</script>
+</body>
+</html>
